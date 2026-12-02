@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONOS — Головна</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">CHRONOS</a>
+    <nav id="navBar"></nav>
+  </header>
+
+  <section class="watch-carousel-section" aria-label="Карусель годинників">
+    <div class="watch-carousel-stage" id="watchCarouselStage"></div>
+    <div class="watch-carousel-caption" id="watchCarouselCaption"></div>
+    <div class="watch-carousel-controls">
+      <button type="button" id="carouselPrevBtn" class="carousel-nav-link">Prev</button>
+      <span>|</span>
+      <button type="button" id="carouselNextBtn" class="carousel-nav-link">Next</button>
+    </div>
+  </section>
+
+  <main>
+    <section class="hero">
+      <h1>Електронний каталог годинників</h1>
+      <p>
+        Спеціалізований вебкаталог наручних годинників: класичні механічні моделі, протиударні спортивні
+        годинники та сучасні смарт-годинники. Пошук за назвою, фільтрація за виробником і категорією,
+        кошик та панель керування асортиментом.
+      </p>
+      <div id="homeAuthBanner"></div>
+    </section>
+
+    <section class="features-grid">
+      <div class="info-card">
+        <h3>Категорії та бренди</h3>
+        <p>Перегляд товарів за обраною категорією та фільтрування за виробником і типом механізму.</p>
+      </div>
+      <div class="info-card">
+        <h3>Кошик покупця</h3>
+        <p>Додавання годинників, зміна кількості, автоматичний підрахунок суми та оформлення замовлень.</p>
+      </div>
+      <div class="info-card">
+        <h3>Панель адміністратора</h3>
+        <p>Додавання, редагування та видалення товарів і категорій, а також перегляд замовлень.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    renderSharedHeader("home");
+
+    const user = getCurrentUser();
+    const banner = document.getElementById("homeAuthBanner");
+    banner.innerHTML = user
+      ? `<a href="catalog.html" class="btn-gold" style="padding:0.75rem 1.5rem; font-size:1rem;">Перейти до каталогу</a>`
+      : `
+        <div class="locked-box">
+          <p style="margin-bottom:0.8rem;"><strong>Каталог доступний лише авторизованим користувачам.</strong> Увійдіть або зареєструйтеся, щоб переглядати годинники та користуватися кошиком.</p>
+          <a href="auth.html" class="btn-gold">Вхід / Реєстрація</a>
+        </div>
+      `;
+
+    (function initWatchCarousel() {
+      const stage = document.getElementById("watchCarouselStage");
+      const caption = document.getElementById("watchCarouselCaption");
+      const prevBtn = document.getElementById("carouselPrevBtn");
+      const nextBtn = document.getElementById("carouselNextBtn");
+      if (!stage || !caption || !prevBtn || !nextBtn) return;
+
+      const slides = [
+        { title: "Класичні механічні годинники", img: "3.jpg" },
+        { title: "Елегантні годинники для ділового стилю", img: "5.jpg" },
+        { title: "Сучасні смарт-годинники", img: "2.jpg" },
+        { title: "Настінні годинники", img: "4.jpg" },
+        { title: "Настінні годинники з дерева", img: "6.jpg" }
+      ];
+
+      let activeIndex = 2;
+
+      function renderCarousel() {
+        const total = slides.length;
+        const offsets = [-2, -1, 0, 1, 2];
+
+        stage.innerHTML = offsets.map(offset => {
+          const idx = (activeIndex + offset + total) % total;
+          const item = slides[idx];
+          let sizeClass = "side-far";
+          if (offset === 0) sizeClass = "active-center";
+          else if (Math.abs(offset) === 1) sizeClass = "side-near";
+
+          return `
+            <div class="carousel-slide-item ${sizeClass}" onclick="window.__setCarouselSlide(${idx})" title="${escapeHtml(item.title)}">
+              <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" />
+            </div>
+          `;
+        }).join("");
+
+        caption.textContent = slides[activeIndex].title;
+      }
+
+      window.__setCarouselSlide = function(idx) {
+        activeIndex = idx;
+        renderCarousel();
+      };
+
+      prevBtn.addEventListener("click", () => {
+        activeIndex = (activeIndex - 1 + slides.length) % slides.length;
+        renderCarousel();
+      });
+
+      nextBtn.addEventListener("click", () => {
+        activeIndex = (activeIndex + 1) % slides.length;
+        renderCarousel();
+      });
+
+      renderCarousel();
+    })();
+  </script>
+</body>
+</html>
